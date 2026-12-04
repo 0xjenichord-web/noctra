@@ -9,6 +9,7 @@ const ENGINE_FILES = [
   ['IDL',   'idl-parser'],
   ['Priv',  'privilege-escalation-check'],
   ['Dup',   'duplicate-mutable-check-ast'],
+  ['PDA',   'pda-bump-check-ast'],
 ];
 
 const engines = [];

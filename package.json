@@ -1,6 +1,6 @@
 {
   "name": "noctra-scanner",
-  "version": "2.2.0",
+  "version": "3.0.0-alpha",
   "description": "Noctra: Independent Security Research & Bug Bounty Intelligence System. Multi-engine AST, Solidity, IaC, and Taint Analysis scanner.",
   "engines": {
     "node": ">=18.0.0"

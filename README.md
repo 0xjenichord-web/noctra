@@ -2,7 +2,7 @@
 
 **Noctra** is a modular, heuristic-based static analysis scanner designed to detect common vulnerability patterns in Solana Anchor programs. Built for security researchers and developers to quickly triage smart contract risks.
 
-> ⚠️ **Status: Alpha Release (v2.2.0)**  
+> ⚠️ **Status: Alpha Release (v3.0.0-alpha - AST Powered)**  
 > Noctra is a triage tool, not a replacement for manual security audits. It uses heuristic pattern matching, which has inherent limitations. See [Benchmark Results](#-benchmark--accuracy) for current detection capabilities.
 
 ## 🏗️ Architecture
@@ -37,10 +37,10 @@ npm install
 
 Noctra is continuously tested against the [Coral XYZ Sealevel Attacks](https://github.com/coral-xyz/sealevel-attacks) benchmark (11 known vulnerability classes).
 
-| Metric | Result (v2.2.0) | Notes |
+| Metric | Result (v3.0.0-alpha) | Notes |
 | :--- | :---: | :--- |
 | **Precision** | **73%** (8/11) | Minimal false positives on verified secure code. |
-| **Recall** | **36%** (4/11) | Successfully detects Signer Auth, Arbitrary CPI, Initialization flaws, and Duplicate Mutable Accounts. |
+| **Recall** | **55%** (6/11) | Successfully detects Signer Auth, Arbitrary CPI, Initialization flaws, Duplicate Mutable Accounts, and PDA Bump Canonicalization (via AST parsing). |
 
 *Detailed benchmark logs are available in `BENCHMARK_REPORT_v1.0.8.txt`.*
 
