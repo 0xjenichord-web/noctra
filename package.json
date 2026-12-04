@@ -6,22 +6,27 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
+    "test": "vitest run",
     "docs:generate": "node tools/docs/generate-engine-docs.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:watch": "vitest",
+    "test:verbose": "vitest run --reporter=verbose"
   },
   "dependencies": {
     "@solidity-parser/parser": "^0.20.2",
     "@sveltejs/acorn-typescript": "^1.0.13",
     "acorn": "^8.19.0",
-    "acorn-jsx": "^5.3.2"
+    "acorn-jsx": "^5.3.2",
+    "cors": "^2.8.6",
+    "express": "^5.3.0"
   },
   "type": "module",
   "bin": {
     "noctra": "./bin/noctra.mjs"
   },
   "devDependencies": {
-    "husky": "^9.1.7"
+    "husky": "^9.1.7",
+    "vitest": "^5.1.2"
   },
   "keywords": [
     "security",

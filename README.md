@@ -1,158 +1,79 @@
-# 🛡️ NOCTRA
-[![CI](https://github.com/0xjenichord-web/noctra/actions/workflows/test.yml/badge.svg)](https://github.com/0xjenichord-web/noctra/actions/workflows/test.yml)
-[![CI](https://github.com/0xjenichord-web/noctra/actions/workflows/test.yml/badge.svg)](https://github.com/0xjenichord-web/noctra/actions/workflows/test.yml)
+# 🛡️ NOCTRA: Static Analysis Tool for Solana Smart Contracts
 
-> Independent security research and bug bounty intelligence system.
+**Noctra** is a modular, heuristic-based static analysis scanner designed to detect common vulnerability patterns in Solana Anchor programs. Built for security researchers and developers to quickly triage smart contract risks.
 
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org/)
-[![Tests](https://img.shields.io/badge/tests-285%20passing-brightgreen)](#)
-[![License](https://img.shields.io/badge/license-MIT-blue)](#)
+> ⚠️ **Status: Alpha Release (v2.2.0)**  
+> Noctra is a triage tool, not a replacement for manual security audits. It uses heuristic pattern matching, which has inherent limitations. See [Benchmark Results](#-benchmark--accuracy) for current detection capabilities.
 
-Noctra adalah *security scanner* modular berbasis CLI yang dirancang untuk mendeteksi kerentanan keamanan pada kode JavaScript/TypeScript. Berbeda dengan scanner berbasis Regex biasa, Noctra menggunakan **Abstract Syntax Tree (AST) Analysis** untuk memahami struktur kode secara mendalam, mengurangi *false positive* secara drastis.
+## 🏗️ Architecture
 
-Didukung oleh arsitektur **NEA (Noctra Engine Architecture)**, Noctra memungkinkan eksekusi multi-engine yang terstandarisasi, aman, dan dapat diperluas (*extensible*).
+Noctra uses a modular **NEA (Noctra Engine Architecture)** pipeline:
 
----
-
-## ✨ Fitur Utama
-
-- 🧠 **AST-Based Detection**: Menganalisis struktur kode (bukan sekadar teks) untuk mendeteksi *Prototype Pollution*, *XSS*, *Eval Injection*, dan lainnya dengan akurasi tinggi.
-- ⛓️ **Web3 & Solidity Support**: Dedicated engine for smart contract auditing, detecting patterns like `tx.origin` auth, unsafe `delegatecall`, and reentrancy risks.
-- 🏗️ **NEA Architecture**: Arsitektur modular di mana setiap fitur adalah "Engine" yang berkomunikasi melalui kontrak data yang ketat (*immutable* & *validated*).
-- ⚡ **Multi-Engine Orchestration**: Menjalankan beberapa engine (misal: Vulnerability Scanner + Dependency Checker) secara paralel dalam satu perintah.
-- 🛡️ **Read-Only by Default**: Dirancang dengan prinsip keamanan maksimal, menolak *path traversal*, *symlinks*, dan eksekusi kode yang tidak sah.
-- 🧪 **Test-Driven**: Dibangun dengan 285+ unit test yang passing, menjamin stabilitas dan mencegah regresi.
-
----
+1. **Scope Resolver:** Filters out dependencies, tests, and vendored code (e.g., `target/`, `3rdparty/`).
+2. **Struct & Function Extractor:** Maps Anchor `#[derive(Accounts)]` to their respective instruction functions using brace-matching and context scoping.
+3. **Heuristic Engines:** 5 independent engines analyzing different attack vectors:
+   - `CPI Spoofing Scanner` (v1.6.2): Detects unvalidated program IDs in `invoke()` and SPL helpers.
+   - `Privilege Escalation Scanner` (v1.0.3): Identifies missing `Signer` constraints on authority fields.
+   - `Account Initialization Scanner` (v1.0.8): Finds manual account data access without state/initialization checks. Note: standard SPL/Anchor deserialization (unpack, try_from_slice) is whitelisted to avoid false positives.
+   - `Zero-Amount Scanner` (v1.1.1): Detects missing `> 0` validation on token transfers.
+   - `IDL Constraint Extractor` (v1.1.1): Verifies Anchor macro constraints.
 
 ## 🚀 Quick Start
 
-### Prasyarat
-- Node.js v20 atau lebih baru
-
-### Instalasi
 ```bash
-# 1. Clone atau masuk ke direktori proyek
-cd ~/noctra
+# Clone the repository
+git clone https://github.com/0xjenichord/noctra.git
+cd noctra
 
-# 2. Instal dependensi
+# Install dependencies
 npm install
 
-# 3. Berikan izin eksekusi pada CLI
-chmod +x bin/noctra.mjs
+# Run via CLI
+./bin/noctra.mjs audit <github_url_or_local_path>
 ```
 
-### Penggunaan Dasar
-```bash
-# Lihat bantuan
-./bin/noctra.mjs --help
+## 📊 Benchmark & Accuracy
 
-# Scan direktori tertentu
-./bin/noctra.mjs scan ./target-folder
+Noctra is continuously tested against the [Coral XYZ Sealevel Attacks](https://github.com/coral-xyz/sealevel-attacks) benchmark (11 known vulnerability classes).
 
-# Scan dan simpan hasil ke file JSON
-./bin/noctra.mjs scan ./target-folder --output laporan.json
+| Metric | Result (v2.2.0) | Notes |
+| :--- | :---: | :--- |
+| **Precision** | **73%** (8/11) | Minimal false positives on verified secure code. |
+| **Recall** | **36%** (4/11) | Successfully detects Signer Auth, Arbitrary CPI, and specific Initialization flaws. |
 
-# Scan dengan format output JSON (untuk integrasi CI/CD)
-./bin/noctra.mjs scan ./target-folder --format json
-```
+*Detailed benchmark logs are available in `BENCHMARK_REPORT_v1.0.8.txt`.*
+
+### ⚠️ Current Limitations (v2.2.0)
+
+Due to the heuristic (regex-based) nature of the current engine, the following vulnerability classes are **NOT** reliably detected and are slated for AST-based parsing in v2.0.0:
+
+- **Type Cosplay / Data Matching:** Missing program owner validation (e.g., `2-owner-checks`).
+- **Duplicate Mutable Accounts:** Same account passed multiple times in an instruction.
+- **PDA Bump Canonicalization:** Missing bump seed validation.
+- **Account Closing:** Unsafe account closure patterns.
+
+## 🛡️ Security & Licensing
+
+- Noctra does **not** copy or store target source code. All analysis is performed locally in memory.
+- Engine logic is written independently. No code from audited repositories is included.
+- Licensed under MIT.
 
 ---
 
-## 📊 Contoh Output
+*Built by [0xjenichord] - Solana Security Research & Tooling.*
 
-```text
-Scanning: ./test-project
-Format: text
+## 🔬 Reproducing Benchmark
 
-Found 5 target files
-
-🚀 Initializing Multi-Engine NEA Scan...
-🚀 Executing engines in parallel via NEA Contracts...
-
-=== 🛡️ Noctra Multi-Engine Scan Summary ===
-Files scanned: 5
-Total Findings: 7
-Errors: 0
-
-🚨 Findings:
-  [CRITICAL] PROTOTYPE_POLLUTION_AST in test-project/pollution.js:29
-    Message: AST Analysis: Direct access to __proto__ detected. High risk of Prototype Pollution.
-    Snippet: testObj.__proto__.isAdmin = true;
-
-  [HIGH] DANGEROUS_EVAL_AST in test-project/vulnerable.js:3
-    Message: AST Analysis: Direct use of eval() detected.
-    Snippet: const result = eval(userData);
-```
-
----
-
-## 🏗️ Arsitektur (NEA)
-
-Noctra menggunakan arsitektur berlapis yang memisahkan antarmuka CLI, orkestrasi, dan eksekusi engine:
-
-```text
-┌─────────────────────────────────────────────────────────────┐
-│                        CLI (bin/noctra.mjs)                 │
-│  (Mengumpulkan file, memformat output, menangani argumen)   │
-└───────────────────────────┬─────────────────────────────────┘
-                            │ (NEA Execution Request)
-┌───────────────────────────▼─────────────────────────────────┐
-│                  NEA Core (tools/nea/core/)                 │
-│  • Contracts (Validasi & Immutability)                      │
-│  • Engine Registry (Pendaftaran Engine)                     │
-│  • Orchestrator (Eksekusi & Dependensi)                     │
-└──────────────┬──────────────────────────────┬───────────────┘
-               │                              │
-┌──────────────▼──────────────┐  ┌────────────▼──────────────┐
-│ Vulnerability Scanner       │  │ Dependency Checker        │
-│ (AST Parsing + Regex Rules) │  │ (Package.json Analysis)   │
-└──────────────┬──────────────┘  └───────────────────────────┘
-               │
-┌──────────────▼──────────────┐
-│ Inspector (tools/inspector/)│
-│ (Acorn AST, Scope Analyzer, │
-│  Binding Resolver, TS/JSX)  │
-└─────────────────────────────┘
-```
-
----
-
-## 🧪 Pengujian
-
-Proyek ini dikembangkan dengan pendekatan *Test-Driven Development* (TDD). Untuk menjalankan seluruh suite pengujian:
+To reproduce the benchmark results:
 
 ```bash
-npm test
+git clone https://github.com/coral-xyz/sealevel-attacks /tmp/sealevel-attacks
+node benchmark.mjs /tmp/sealevel-attacks/programs
+
+## 🔬 Reproducing Benchmark
+
+To reproduce the benchmark results:
+```bash
+git clone https://github.com/coral-xyz/sealevel-attacks /tmp/sealevel-attacks
+node benchmark.mjs /tmp/sealevel-attacks/programs
 ```
-*(Target: 285+ tests passing)*
-
----
-
-## 🛠️ Pengembangan Selanjutnya (Roadmap)
-
-- [ ] Taint Analysis / Data Flow Tracking (Melacak aliran data dari input ke sink)
-- [ ] SARIF Output Format (Integrasi native dengan GitHub Code Scanning & VS Code)
-- [ ] HTML Report Generation
-- [ ] Custom Rules via `.noctra-config.json`
-
----
-
-## 📜 Lisensi
-
-Distributed under the MIT License. Lihat `LICENSE` untuk informasi lebih lanjut.
-
----
-*Dibuat dengan ❤️ untuk komunitas keamanan siber dan bug bounty hunter.*
-
----
-
-## 🔬 Real-World Validation
-
-Noctra has been tested against production-ready, popular open-source repositories to ensure high precision and a near-zero false-positive rate.
-
-**Test Subject:** [`vercel/ms`](https://github.com/vercel/ms) *(A tiny millisecond parsing utility with millions of weekly downloads)*  
-**Result:** ✅ **0 Critical/High Vulnerabilities Found**  
-**Analysis:** Noctra correctly parsed the AST and identified the project structure without raising false alarms on safe, well-written code. This proves its AST-based analysis is highly accurate and reliable for real-world codebases.
-
-*(You can reproduce this test by running: `./bin/noctra.mjs scan /path/to/ms --format sarif`)*

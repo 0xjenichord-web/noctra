@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Noctra Security Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .glow { box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); }
+        .loader { 
+            border: 3px solid #334155; 
+            border-top: 3px solid #ef4444; 
+            border-radius: 50%; 
+            width: 40px; 
+            height: 40px; 
+            animation: spin 1s linear infinite; 
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .markdown-body h1 { font-size: 1.8em; font-weight: bold; color: #ef4444; margin-bottom: 0.5em; }
+        .markdown-body h2 { font-size: 1.4em; font-weight: bold; color: #f87171; margin: 1em 0 0.5em; }
+        .markdown-body h3 { font-size: 1.1em; font-weight: bold; color: #fca5a5; margin: 0.8em 0 0.3em; }
+        .markdown-body table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        .markdown-body th, .markdown-body td { border: 1px solid #475569; padding: 8px; text-align: left; }
+        .markdown-body th { background: #1e293b; color: #f1f5f9; }
+        .markdown-body code { background: #1e293b; padding: 2px 6px; border-radius: 4px; color: #fbbf24; }
+        .markdown-body pre { background: #0f172a; padding: 12px; border-radius: 6px; overflow-x: auto; }
+        .markdown-body pre code { background: transparent; padding: 0; }
+        .tab-active { background: #ef4444 !important; color: white !important; }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-5xl font-bold mb-2">
+                <span class="text-red-500">🛡️</span> NOCTRA <span class="text-red-500">v2.7.0</span>
+            </h1>
+            <p class="text-gray-400 text-lg">Master Audit Dashboard for Solana Smart Contracts</p>
+        </div>
+
+        <!-- Input Panel -->
+        <div class="bg-slate-800 p-6 rounded-lg glow mb-6">
+            <label class="block text-sm font-semibold text-gray-300 mb-3">
+                🎯 Target Repository (GitHub URL atau path lokal)
+            </label>
+            <div class="flex flex-col md:flex-row gap-3">
+                <input type="text" id="targetUrl" 
+                       placeholder="https://github.com/openbook-dex/openbook-v2" 
+                       class="flex-1 bg-slate-900 border border-slate-700 text-white rounded-lg px-4 py-3 focus:outline-none focus:border-red-500 transition text-lg">
+                <button onclick="startAudit()" id="scanBtn"
+                        class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg transition shadow-lg text-lg whitespace-nowrap">
+                    🚀 Scan Sekarang
+                </button>
+            </div>
+            <div class="mt-3 text-xs text-gray-500">
+                💡 <strong>Tip:</strong> Coba target cepat seperti 
+                <span class="cursor-pointer text-red-400 hover:underline" onclick="document.getElementById('targetUrl').value='https://github.com/QuarryProtocol/quarry'">Quarry</span> |
+                <span class="cursor-pointer text-red-400 hover:underline" onclick="document.getElementById('targetUrl').value='https://github.com/Ellipsis-Labs/phoenix-v1'">Phoenix V1</span>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden bg-slate-800 p-8 rounded-lg text-center mb-6">
+            <div class="loader mx-auto mb-4"></div>
+            <p class="text-gray-300 text-lg animate-pulse" id="loadingText">
+                🔍 Mengaktifkan 5 engine keamanan... (1-5 menit)
+            </p>
+        </div>
+
+        <!-- Tabs -->
+        <div id="resultTabs" class="hidden">
+            <div class="flex gap-2 mb-4">
+                <button onclick="showTab('report')" id="tab-report" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition tab-active">
+                    📄 Laporan Markdown
+                </button>
+                <button onclick="showTab('output')" id="tab-output" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition">
+                    💻 Raw Output
+                </button>
+                <button onclick="showTab('history')" id="tab-history" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition">
+                    📚 Riwayat
+                </button>
+            </div>
+
+            <!-- Tab Report -->
+            <div id="content-report" class="bg-slate-800 p-6 rounded-lg">
+                <div id="markdownContent" class="markdown-body"></div>
+            </div>
+
+            <!-- Tab Output -->
+            <div id="content-output" class="hidden bg-slate-900 p-6 rounded-lg">
+                <pre id="rawOutput" class="text-sm text-gray-300 overflow-x-auto whitespace-pre-wrap font-mono max-h-[600px] overflow-y-auto"></pre>
+            </div>
+
+            <!-- Tab History -->
+            <div id="content-history" class="hidden bg-slate-800 p-6 rounded-lg">
+                <div id="historyList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentResult = null;
+
+        async function startAudit() {
+            const url = document.getElementById('targetUrl').value.trim();
+            if (!url) return alert('Masukkan URL target terlebih dahulu!');
+
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultTabs').classList.add('hidden');
+            document.getElementById('scanBtn').disabled = true;
+            document.getElementById('scanBtn').classList.add('opacity-50', 'cursor-not-allowed');
+
+            try {
+                const response = await fetch('/api/audit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ targetUrl: url })
+                });
+                
+                currentResult = await response.json();
+
+                if (currentResult.markdownReport) {
+                    document.getElementById('markdownContent').innerHTML = marked.parse(currentResult.markdownReport);
+                } else {
+                    document.getElementById('markdownContent').innerHTML = 
+                        '<div class="text-yellow-400">⚠️ Laporan tidak tersedia. Cek tab Raw Output.</div>';
+                }
+
+                document.getElementById('rawOutput').textContent = 
+                    currentResult.output + '\n\n--- ERRORS ---\n' + (currentResult.errors || 'None');
+
+                document.getElementById('resultTabs').classList.remove('hidden');
+                showTab('report');
+                loadHistory();
+            } catch (err) {
+                alert('Error: ' + err.message);
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('scanBtn').disabled = false;
+                document.getElementById('scanBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function showTab(name) {
+            ['report', 'output', 'history'].forEach(t => {
+                document.getElementById('content-' + t).classList.toggle('hidden', t !== name);
+                document.getElementById('tab-' + t).classList.toggle('tab-active', t === name);
+            });
+            if (name === 'history') loadHistory();
+        }
+
+        async function loadHistory() {
+            try {
+                const res = await fetch('/api/reports');
+                const reports = await res.json();
+                const list = document.getElementById('historyList');
+                
+                if (reports.length === 0) {
+                    list.innerHTML = '<p class="text-gray-500">Belum ada riwayat audit.</p>';
+                    return;
+                }
+
+                list.innerHTML = reports.map(r => `
+                    <div class="bg-slate-700 p-3 rounded hover:bg-slate-600 cursor-pointer transition" 
+                         onclick="loadReport('${r.path}')">
+                        <div class="font-semibold text-red-400">📄 ${r.name}</div>
+                        <div class="text-xs text-gray-400">${new Date(r.time).toLocaleString()}</div>
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        async function loadReport(path) {
+            const res = await fetch(path);
+            const text = await res.text();
+            document.getElementById('markdownContent').innerHTML = marked.parse(text);
+            showTab('report');
+        }
+    </script>
+</body>
+</html>

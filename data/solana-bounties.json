@@ -1,0 +1,13 @@
+{
+  "last_updated": "2026-11-26",
+  "programs": [
+    {"name": "Kamino", "platform": "Immunefi", "max_bounty_usd": 1500000, "category": "DeFi/Lending", "github": "https://github.com/Kamino-Finance/klend", "url": "https://immunefi.com/bug-bounty/kamino/", "notes": "Solana lending protocol, TVL $1B+"},
+    {"name": "Raydium", "platform": "Immunefi", "max_bounty_usd": 505000, "category": "DeFi/DEX", "github": "https://github.com/raydium-io/raydium-amm", "url": "https://immunefi.com/bug-bounty/raydium/", "notes": "Major Solana DEX"},
+    {"name": "Jito", "platform": "HackenProof", "max_bounty_usd": 2000000, "category": "MEV/Liquid Staking", "github": "https://github.com/jito-foundation/jito-programs", "url": "https://hackenproof.com/programs/jito", "notes": "Solana MEV"},
+    {"name": "Orca", "platform": "Immunefi", "max_bounty_usd": 500000, "category": "DeFi/DEX", "github": "https://github.com/orca-so/whirlpools", "url": "https://immunefi.com/bug-bounty/orca/", "notes": "Concentrated liquidity DEX"},
+    {"name": "Marinade Finance", "platform": "Immunefi", "max_bounty_usd": 100000, "category": "Liquid Staking", "github": "https://github.com/marinade-finance/liquid-staking-program", "url": "https://immunefi.com/bug-bounty/marinade/", "notes": "Largest Solana liquid staking"},
+    {"name": "Phoenix", "platform": "Immunefi", "max_bounty_usd": 100000, "category": "DeFi/Orderbook DEX", "github": "https://github.com/Ellipsis-Labs/phoenix-v1", "url": "https://immunefi.com/bug-bounty/phoenix/", "notes": "On-chain orderbook DEX"},
+    {"name": "Drift Protocol", "platform": "Immunefi", "max_bounty_usd": 500000, "category": "DeFi/Perpetuals", "github": "https://github.com/drift-labs/protocol-v2", "url": "https://immunefi.com/bug-bounty/drift/", "notes": "Perpetual futures DEX"},
+    {"name": "SPL Token", "platform": "HackenProof", "max_bounty_usd": 100000, "category": "Infrastructure", "github": "https://github.com/solana-labs/solana-program-library", "url": "https://hackenproof.com/programs/solana", "notes": "Core Solana programs"}
+  ]
+}
