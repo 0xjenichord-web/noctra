@@ -8,6 +8,7 @@ const ENGINE_FILES = [
   ['Init',  'account-initialization-check'],
   ['IDL',   'idl-parser'],
   ['Priv',  'privilege-escalation-check'],
+  ['Dup',   'duplicate-mutable-check'],
 ];
 
 const engines = [];

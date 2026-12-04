@@ -17,6 +17,7 @@ Noctra uses a modular **NEA (Noctra Engine Architecture)** pipeline:
    - `Account Initialization Scanner` (v1.0.8): Finds manual account data access without state/initialization checks. Note: standard SPL/Anchor deserialization (unpack, try_from_slice) is whitelisted to avoid false positives.
    - `Zero-Amount Scanner` (v1.1.1): Detects missing `> 0` validation on token transfers.
    - `IDL Constraint Extractor` (v1.1.1): Verifies Anchor macro constraints.
+   - `Duplicate Mutable Accounts Scanner` (v1.0.3): Detects same-type accounts that are mutated without inequality checks.
 
 ## 🚀 Quick Start
 
