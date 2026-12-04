@@ -40,7 +40,7 @@ Noctra is continuously tested against the [Coral XYZ Sealevel Attacks](https://g
 | Metric | Result (v2.2.0) | Notes |
 | :--- | :---: | :--- |
 | **Precision** | **73%** (8/11) | Minimal false positives on verified secure code. |
-| **Recall** | **36%** (4/11) | Successfully detects Signer Auth, Arbitrary CPI, and specific Initialization flaws. |
+| **Recall** | **36%** (4/11) | Successfully detects Signer Auth, Arbitrary CPI, Initialization flaws, and Duplicate Mutable Accounts. |
 
 *Detailed benchmark logs are available in `BENCHMARK_REPORT_v1.0.8.txt`.*
 
