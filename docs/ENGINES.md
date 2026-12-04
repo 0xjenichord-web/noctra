@@ -2,7 +2,7 @@
 
 > Auto-generated documentation. Run `npm run docs:generate` to update.
 
-Total engines: **16**
+Total engines: **17**
 
 | ID | Name | Version | Domain | Capabilities |
 |----|------|---------|--------|---------------|
@@ -11,6 +11,7 @@ Total engines: **16**
 | `noctra.contract-tracker` | Noctra Enterprise RPC Contract Tracker | 2.0.0 | reconnaissance | track, verify, balance |
 | `noctra.cpi-spoofing` | Noctra CPI Spoofing Scanner | 1.6.2 | solana | scan, cpi-validation, function-scoped, struct-scoped-accounts, direct-account-tracing |
 | `noctra.dependency-checker` | Noctra Dependency Checker | 1.0.0 | security | scan, dependency-analysis |
+| `noctra.duplicate-mutable-check-ast` | Noctra Duplicate Mutable Accounts Scanner (AST) | 2.0.1 | solana | scan, ast-based, anchor-aware, duplicate-detection |
 | `noctra.duplicate-mutable-check` | Noctra Duplicate Mutable Accounts Scanner | 1.0.3 | solana | scan, anchor-aware, duplicate-detection, type-matching, mutation-detection |
 | `noctra.entropy-secret-scanner` | Noctra Entropy Secret Scanner | 1.0.0 | security | scan, entropy-analysis, secret-detection |
 | `noctra.iac-scanner` | Noctra Infrastructure-as-Code Scanner | 1.0.0 | devsecops | scan, iac-analysis, container-audit, cloud-config-audit |
