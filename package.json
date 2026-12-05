@@ -23,7 +23,8 @@
     "tree-sitter": "^0.20.6",
     "tree-sitter-javascript": "^0.20.1",
     "tree-sitter-rust": "^0.20.4",
-    "web-tree-sitter": "^0.20.8"
+    "web-tree-sitter": "^0.20.8",
+    "zod": "^4.6.7"
   },
   "type": "module",
   "bin": {

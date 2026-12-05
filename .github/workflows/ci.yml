@@ -7,7 +7,7 @@ on:
     branches: [ main ]
 
 jobs:
-  test-and-lint:
+  test-and-scan:
     runs-on: ubuntu-latest
     
     steps:
@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20' # Menggunakan Node 20 LTS untuk stabilitas CI
+          node-version: '20'
           cache: 'npm'
 
       - name: Install Dependencies
@@ -31,9 +31,17 @@ jobs:
 
       - name: Verify No Uncommitted Changes (Docs)
         run: |
-          git diff --exit-code || (echo "❌ docs:generate produced uncommitted changes. Run 'npm run docs:generate' locally and commit." && exit 1)
+          git diff --exit-code || (echo "❌ docs:generate produced uncommitted changes." && exit 1)
 
-      - name: Run Web2 Benchmark (Proof of Concept)
+      - name: 🐶 DOGFOOD: Scan Noctra's Own Source Code
         run: |
-          node scan-rule-based.mjs benchmarks/web2/express-app
-          node scan-rule-based.mjs benchmarks/web2/python-app
+          echo "🛡️ Memindai core engine Noctra..."
+          node scan-rule-based.mjs ./core javascript
+          echo "🛡️ Memindai adapters Noctra..."
+          node scan-rule-based.mjs ./adapters javascript
+          echo "✅ Noctra source code bersih dari vulnerability rule-based!"
+
+      - name: Run Web2 Benchmarks (Proof of Concept)
+        run: |
+          node scan-rule-based.mjs benchmarks/web2/express-app javascript
+          node scan-rule-based.mjs benchmarks/web2/python-app python
