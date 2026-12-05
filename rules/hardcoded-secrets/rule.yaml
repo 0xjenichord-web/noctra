@@ -1,0 +1,15 @@
+id: hardcoded-secrets
+name: Hardcoded Secrets or Credentials
+severity: HIGH
+cwe: CWE-798
+description: |
+  Sensitive information such as API keys, passwords, or tokens should not be 
+  hardcoded in the source code. Use environment variables or a secure secrets 
+  manager instead.
+pattern:
+  type: variable_declarator
+  name_contains: [password, secret, token, api_key, auth, credential, private_key]
+  must_not_be: process.env
+adapters:
+  - javascript
+  - typescript

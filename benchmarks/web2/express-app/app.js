@@ -1,7 +1,7 @@
 const express = require('express');
 const app = express();
 
-// ❌ VULNERABLE: No auth middleware on sensitive route
+// ❌ VULNERABLE 1: No auth middleware
 app.get('/admin/users', (req, res) => {
   res.json({ users: [] });
 });
@@ -11,14 +11,16 @@ app.get('/admin/settings', authMiddleware, (req, res) => {
   res.json({ settings: {} });
 });
 
-// ❌ VULNERABLE: Sensitive route without auth
+// ❌ VULNERABLE 2: Hardcoded secret
+const DB_PASSWORD = "super_secret_password_123";
+const API_TOKEN = 'sk-live-1234567890abcdef';
+
+// ✅ SECURE: Using process.env
+const SAFE_API_KEY = process.env.API_KEY;
+
+// ❌ VULNERABLE 3: Sensitive route without auth
 app.post('/user/profile', (req, res) => {
   res.json({ success: true });
-});
-
-// ✅ SECURE: Non-sensitive route
-app.get('/public/info', (req, res) => {
-  res.json({ info: 'public' });
 });
 
 function authMiddleware(req, res, next) { next(); }

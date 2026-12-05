@@ -24,14 +24,14 @@ describe('CPI Spoofing Engine v1.3.6', () => {
   it('should return FAILED on non-existent path', async () => {
     const result = await execute({
       requestId: 'test-cpi-2',
-      input: { targetPath: '/tmp/empty-dir-noctra-xyz' }
+      input: { targetPath: require('os').tmpdir() + '/empty-dir-noctra-xyz' }
     });
     expect(result.status).toBe('FAILED');
   });
 
   it('should detect raw invoke WITHOUT CpiContext', async () => {
     // Buat fixture sementara dengan raw invoke murni
-    const tmpDir = '/tmp/noctra-test-raw-invoke';
+    const tmpDir = require('os').tmpdir() + '/noctra-test-raw-invoke';
     const fs = await import('fs');
     const path = await import('path');
     

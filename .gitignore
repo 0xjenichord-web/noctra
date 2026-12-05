@@ -5,3 +5,5 @@ tests/_legacy/
 .env
 *.log
 .DS_Store
+openzeppelin-contracts/
+scaffold-eth-2/
