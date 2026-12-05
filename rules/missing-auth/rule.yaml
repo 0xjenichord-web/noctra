@@ -1,0 +1,14 @@
+id: missing-auth-middleware
+name: Missing Authentication on Sensitive Route
+severity: HIGH
+cwe: CWE-306
+description: |
+  Sensitive routes (admin, user, account, payment, profile) must be protected 
+  by authentication middleware. Unprotected routes can lead to unauthorized access.
+pattern:
+  type: route_definition
+  path_contains: [admin, user, account, payment, profile, settings]
+  must_have: [auth_middleware]
+adapters:
+  - javascript
+  - typescript
