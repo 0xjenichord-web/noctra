@@ -1,7 +1,5 @@
-/**
- * LLM Remediation Engine
- * Menyiapkan prompt terstruktur untuk LLM untuk memperbaiki vulnerability
- */
+import { readFileSync } from 'node:fs';
+
 export function buildRemediationPrompt(finding, sourceCode) {
   const lines = sourceCode.split('\n');
   const start = Math.max(0, finding.line - 3);
@@ -20,17 +18,29 @@ Vulnerable Code Context:
 ${context}
 \`\`\`
 
-Provide ONLY the corrected code block in the same language, with a brief 1-sentence explanation of the fix. Do not include markdown backticks in your explanation, just the code.`;
+Provide ONLY the corrected code block in the same language, with a brief 1-sentence explanation of the fix.`;
 }
 
-// Mock function untuk simulasi (nanti bisa diganti dengan fetch ke Ollama API: http://localhost:11434/api/generate)
-export async function mockLLMFix(finding, sourceCode) {
+export async function getLLMFix(finding, sourceCode, model = 'qwen2.5-coder:7b') {
   const prompt = buildRemediationPrompt(finding, sourceCode);
-  console.log("\n🧠 [LLM MOCK] Sending prompt to local Ollama (qwen2.5-coder)...");
-  console.log("---------------------------------------------------------");
-  console.log(prompt);
-  console.log("---------------------------------------------------------");
+  console.log(`\n🧠 Connecting to local Ollama (${model})...`);
   
-  // Simulasi respons LLM
-  return "[SIMULATED LLM FIX]: Gunakan parameterized query atau escape input untuk mencegah injection.";
+  try {
+    const response = await fetch('http://localhost:11434/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: model, prompt: prompt, stream: false })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Ollama API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return data.response.trim();
+  } catch (error) {
+    console.error(`\n⚠️  Failed to connect to Ollama: ${error.message}`);
+    console.log("💡 Tip: Install Ollama (https://ollama.com) and run: ollama pull qwen2.5-coder:7b");
+    return "[Fallback] Please manually review and fix the vulnerability using secure coding practices (e.g., use snprintf instead of strcpy).";
+  }
 }

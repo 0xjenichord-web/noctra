@@ -8,16 +8,14 @@ import { z } from 'zod';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(join(__dirname, '..'));
 
-// 1. DEFINISI KONTRAK INPUT (Zod Schema) - 'go' sudah ditambahkan di sini
 const ScanConfigSchema = z.object({
   targetPath: z.string().min(1, "Target path tidak boleh kosong"),
-  targetLang: z.enum(['javascript', 'typescript', 'python', 'rust', 'hcl', 'yaml', 'go'], {
+  targetLang: z.enum(['javascript', 'typescript', 'python', 'rust', 'hcl', 'yaml', 'go', 'c', 'cpp'], {
     errorMap: () => ({ message: "Bahasa target tidak didukung" })
   }),
   rulesDir: z.string().default('rules')
 });
 
-// 2. DAFTAR EKSTENSI FILE - 'go' juga sudah ditambahkan di sini
 const LANG_EXTENSIONS = {
   'javascript': ['.js', '.jsx', '.mjs'],
   'typescript': ['.ts', '.tsx'],
@@ -25,7 +23,9 @@ const LANG_EXTENSIONS = {
   'rust': ['.rs'],
   'hcl': ['.tf', '.hcl'],
   'yaml': ['.yml', '.yaml'],
-  'go': ['.go']
+  'go': ['.go'],
+  'c': ['.c', '.h'],
+  'cpp': ['.cpp', '.cc', '.cxx', '.hpp']
 };
 
 function detectLanguage(filePath) {
@@ -93,11 +93,7 @@ export async function scanProject(rawTargetPath, rawTargetLang, rawRulesDir = 'r
     
     try {
       const adapter = await import(adapterUrl);
-      
-      if (typeof adapter.queryRule !== 'function') {
-        console.error(`⚠️  Adapter ${rule.id} does not export a 'queryRule' function.`);
-        continue;
-      }
+      if (typeof adapter.queryRule !== 'function') continue;
 
       for (const filePath of files) {
         const sourceCode = readFileSync(filePath, 'utf-8');
@@ -106,14 +102,9 @@ export async function scanProject(rawTargetPath, rawTargetLang, rawRulesDir = 'r
         
         for (const match of matches) {
           findings.push({
-            rule: rule.id,
-            severity: rule.severity,
-            cwe: rule.cwe,
-            message: rule.description.trim(),
-            file: filePath,
-            line: match.line,
-            snippet: match.snippet,
-            confidence: match.confidence || 'MEDIUM'
+            rule: rule.id, severity: rule.severity, cwe: rule.cwe,
+            message: rule.description.trim(), file: filePath,
+            line: match.line, snippet: match.snippet, confidence: match.confidence || 'MEDIUM'
           });
         }
       }

@@ -1,0 +1,11 @@
+id: unsafe-c-strings
+name: Unsafe C String Functions (Buffer Overflow Risk)
+severity: CRITICAL
+cwe: CWE-676
+description: "Functions like strcpy, gets, and sprintf do not check bounds and can lead to buffer overflows. Use strncpy, fgets, or snprintf instead."
+pattern:
+  type: call_expression
+  function_name: ["strcpy", "strcat", "sprintf", "gets"]
+adapters:
+  - c
+  - cpp
