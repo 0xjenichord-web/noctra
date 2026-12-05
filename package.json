@@ -10,7 +10,8 @@
     "docs:generate": "node tools/docs/generate-engine-docs.mjs",
     "prepare": "husky",
     "test:watch": "vitest",
-    "test:verbose": "vitest run --reporter=verbose"
+    "test:verbose": "vitest run --reporter=verbose",
+    "scan:all": "node scan-rule-based.mjs benchmarks/web2/express-app javascript && node scan-rule-based.mjs benchmarks/web2/python-app python && node scan-rule-based.mjs benchmarks/web2/go-app go"
   },
   "dependencies": {
     "@solidity-parser/parser": "^0.20.2",

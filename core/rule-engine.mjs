@@ -8,22 +8,24 @@ import { z } from 'zod';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(join(__dirname, '..'));
 
-// 1. DEFINISI KONTRAK INPUT (Zod Schema)
+// 1. DEFINISI KONTRAK INPUT (Zod Schema) - 'go' sudah ditambahkan di sini
 const ScanConfigSchema = z.object({
   targetPath: z.string().min(1, "Target path tidak boleh kosong"),
-  targetLang: z.enum(['javascript', 'typescript', 'python', 'rust', 'hcl', 'yaml'], {
+  targetLang: z.enum(['javascript', 'typescript', 'python', 'rust', 'hcl', 'yaml', 'go'], {
     errorMap: () => ({ message: "Bahasa target tidak didukung" })
   }),
   rulesDir: z.string().default('rules')
 });
 
+// 2. DAFTAR EKSTENSI FILE - 'go' juga sudah ditambahkan di sini
 const LANG_EXTENSIONS = {
   'javascript': ['.js', '.jsx', '.mjs'],
   'typescript': ['.ts', '.tsx'],
   'python': ['.py'],
   'rust': ['.rs'],
   'hcl': ['.tf', '.hcl'],
-  'yaml': ['.yml', '.yaml']
+  'yaml': ['.yml', '.yaml'],
+  'go': ['.go']
 };
 
 function detectLanguage(filePath) {
@@ -56,15 +58,12 @@ function collectFiles(targetPath, targetLang) {
 }
 
 export async function scanProject(rawTargetPath, rawTargetLang, rawRulesDir = 'rules') {
-  // 2. VALIDASI INPUT (Fail Fast)
   const config = ScanConfigSchema.parse({ 
     targetPath: rawTargetPath, 
     targetLang: rawTargetLang, 
     rulesDir: rawRulesDir 
   });
 
-  // 3. PROTEKSI PATH TRAVERSAL (Defense in Depth)
-  // Resolve path menjadi absolut, lalu pastikan ia berada DI DALAM project root
   const absoluteTargetPath = resolve(process.cwd(), config.targetPath);
   if (!absoluteTargetPath.startsWith(PROJECT_ROOT)) {
     throw new Error(`🚫 SECURITY BLOCK: Path traversal terdeteksi. Target harus berada di dalam direktori proyek (${PROJECT_ROOT}). Ditolak: ${config.targetPath}`);

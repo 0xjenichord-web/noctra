@@ -1,0 +1,13 @@
+id: command-injection
+name: Potential Command Injection
+severity: CRITICAL
+cwe: CWE-78
+description: |
+  Executing shell commands with dynamically constructed strings can lead to 
+  command injection. Avoid using os/exec with untrusted input.
+pattern:
+  type: call_expression
+  function_name: ["Command", "CommandContext"]
+  argument_is_variable: true
+adapters:
+  - go
