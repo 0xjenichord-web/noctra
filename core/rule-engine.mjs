@@ -2,9 +2,8 @@ import { astParser } from './ast-parser.mjs';
 import { loadRules } from './rule-loader.mjs';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// Path absolut ke root proyek (parent dari core/)
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..');
 
@@ -27,7 +26,7 @@ function detectLanguage(filePath) {
 
 function collectFiles(targetPath, targetLang) {
   const files = [];
-  const SKIP_DIRS = ['node_modules', 'dist', 'build', 'target', '.git', 'tests', 'test'];
+  const SKIP_DIRS = ['node_modules', 'dist', 'build', 'target', '.git', 'tests', 'test', 'legacy'];
   
   const walk = (dir) => {
     try {
@@ -49,7 +48,6 @@ function collectFiles(targetPath, targetLang) {
 export async function scanProject(targetPath, targetLang, rulesDir = 'rules') {
   console.log(`\n🔍 Scanning ${targetPath} for ${targetLang} vulnerabilities...\n`);
   
-  // Path absolut ke folder rules
   const absoluteRulesDir = join(PROJECT_ROOT, rulesDir);
   const rules = await loadRules(absoluteRulesDir);
   const applicableRules = rules.filter(r => r.adapters?.includes(targetLang));
@@ -59,11 +57,7 @@ export async function scanProject(targetPath, targetLang, rulesDir = 'rules') {
   
   await astParser.loadLanguage(targetLang);
   
-  // Resolusi targetPath ke absolut
-  const absoluteTargetPath = targetPath.startsWith('/') 
-    ? targetPath 
-    : join(process.cwd(), targetPath);
-  
+  const absoluteTargetPath = targetPath.startsWith('/') ? targetPath : join(process.cwd(), targetPath);
   const files = collectFiles(absoluteTargetPath, targetLang);
   console.log(`📁 Found ${files.length} ${targetLang} files\n`);
   
@@ -72,11 +66,18 @@ export async function scanProject(targetPath, targetLang, rulesDir = 'rules') {
   for (const rule of applicableRules) {
     console.log(`🛡️  Running rule: ${rule.id} (${rule.severity})`);
     
-    // Path absolut ke adapter — INI YANG DIPERBAIKI
+    // PENTING: Gunakan pathToFileURL untuk import dinamis di ESM Node.js
     const adapterPath = join(PROJECT_ROOT, 'adapters', targetLang, 'queries', `${rule.id}.mjs`);
+    const adapterUrl = pathToFileURL(adapterPath).href;
     
     try {
-      const adapter = await import(adapterPath);
+      const adapter = await import(adapterUrl);
+      
+      if (typeof adapter.queryRule !== 'function') {
+        console.error(`⚠️  Adapter ${rule.id} does not export a 'queryRule' function.`);
+        continue;
+      }
+
       for (const filePath of files) {
         const sourceCode = readFileSync(filePath, 'utf-8');
         const tree = astParser.parse(sourceCode, targetLang);
@@ -96,7 +97,9 @@ export async function scanProject(targetPath, targetLang, rulesDir = 'rules') {
         }
       }
     } catch (error) {
-      console.error(`❌ Failed to run rule ${rule.id}:`, error.message);
+      console.error(`❌ Failed to run rule ${rule.id}:`);
+      console.error(`   Message: ${error.message}`);
+      console.error(`   Stack: ${error.stack}`);
     }
   }
   

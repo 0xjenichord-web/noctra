@@ -1,0 +1,39 @@
+name: Noctra CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Menggunakan Node 20 LTS untuk stabilitas CI
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Test Suite
+        run: npm test
+
+      - name: Generate Documentation
+        run: npm run docs:generate
+
+      - name: Verify No Uncommitted Changes (Docs)
+        run: |
+          git diff --exit-code || (echo "❌ docs:generate produced uncommitted changes. Run 'npm run docs:generate' locally and commit." && exit 1)
+
+      - name: Run Web2 Benchmark (Proof of Concept)
+        run: |
+          node scan-rule-based.mjs benchmarks/web2/express-app
+          node scan-rule-based.mjs benchmarks/web2/python-app

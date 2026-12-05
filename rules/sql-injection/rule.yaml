@@ -1,0 +1,13 @@
+id: sql-injection
+name: Potential SQL Injection via String Formatting
+severity: CRITICAL
+cwe: CWE-89
+description: |
+  User input should never be directly concatenated or formatted into SQL queries.
+  Use parameterized queries (e.g., cursor.execute(query, (var,))) instead of f-strings or .format().
+pattern:
+  type: call
+  function_contains: [execute, query, raw]
+  argument_is_formatted: true
+adapters:
+  - python
