@@ -1,0 +1,10 @@
+id: docker-root-user
+name: Container Running as Root
+severity: HIGH
+cwe: CWE-250
+description: "Containers should not run as root. Add 'USER nonroot' to your Dockerfile to prevent privilege escalation."
+pattern:
+  type: text_match
+  contains: "USER root"
+  missing: "USER "
+adapters: [docker]

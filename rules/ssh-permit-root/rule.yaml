@@ -1,0 +1,11 @@
+id: ssh-permit-root
+name: SSH Root Login Permitted
+severity: CRITICAL
+cwe: CWE-250
+description: "Permitting root login via SSH is a critical security risk. Use sudo instead."
+pattern:
+  type: key_value_match
+  key: "PermitRootLogin"
+  forbidden_values: ["yes", "without-password", "prohibit-password"]
+adapters:
+  - config

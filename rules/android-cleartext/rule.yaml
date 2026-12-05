@@ -1,0 +1,9 @@
+id: android-cleartext
+name: Cleartext Traffic Allowed
+severity: MEDIUM
+cwe: CWE-319
+description: "Allowing cleartext HTTP traffic exposes user data to MITM attacks. Set android:usesCleartextTraffic='false'."
+pattern:
+  type: text_match
+  contains: 'android:usesCleartextTraffic="true"'
+adapters: [android]

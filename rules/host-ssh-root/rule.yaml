@@ -1,0 +1,9 @@
+id: host-ssh-root
+name: SSH Root Login Enabled
+severity: CRITICAL
+cwe: CWE-284
+description: "Direct root login via SSH should be disabled to prevent brute-force attacks on the superuser account."
+pattern:
+  type: text_match
+  contains: "PermitRootLogin yes"
+adapters: [host]

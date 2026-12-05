@@ -1,0 +1,10 @@
+id: insecure-http-swift
+name: Insecure HTTP Request (Cleartext Transmission)
+severity: MEDIUM
+cwe: CWE-319
+description: "Network requests should use HTTPS to prevent man-in-the-middle (MITM) attacks and data interception."
+pattern:
+  type: string_literal
+  starts_with: ["http://"]
+adapters:
+  - swift

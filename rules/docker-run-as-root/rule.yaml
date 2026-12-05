@@ -1,0 +1,11 @@
+id: docker-run-as-root
+name: Docker Container Runs as Root
+severity: HIGH
+cwe: CWE-250
+description: "Running a Docker container as root increases the attack surface. Always specify a non-root USER."
+pattern:
+  type: text_analysis
+  forbidden: ["USER root"]
+  required: ["^USER\\s+[a-zA-Z0-9_-]+$"]
+adapters:
+  - dockerfile

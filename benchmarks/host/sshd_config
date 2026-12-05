@@ -1,0 +1,8 @@
+# This is the sshd server system-wide configuration file.
+Port 22
+AddressFamily any
+ListenAddress 0.0.0.0
+
+# ❌ VULNERABLE: Allowing root to log in directly
+PermitRootLogin yes
+PasswordAuthentication yes

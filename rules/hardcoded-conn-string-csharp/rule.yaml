@@ -1,0 +1,10 @@
+id: hardcoded-conn-string-csharp
+name: Hardcoded Database Connection String
+severity: HIGH
+cwe: CWE-312
+description: "Database connection strings containing credentials should not be hardcoded. Use Azure Key Vault, AWS Secrets Manager, or environment variables."
+pattern:
+  type: string_literal
+  contains: ["Server=", "Database=", "Uid=", "Password="]
+adapters:
+  - csharp

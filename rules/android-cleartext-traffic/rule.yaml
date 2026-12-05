@@ -1,0 +1,10 @@
+id: android-cleartext-traffic
+name: Android Cleartext Traffic Permitted
+severity: HIGH
+cwe: CWE-319
+description: "Allowing cleartext (HTTP) traffic exposes the app to Man-in-the-Middle (MITM) attacks."
+pattern:
+  type: attribute_search
+  target: 'usesCleartextTraffic="true"'
+adapters:
+  - xml
