@@ -1,0 +1,9 @@
+id: unsafe-rust
+name: Unnecessary Unsafe Block
+severity: MEDIUM
+cwe: CWE-119
+description: "Use of 'unsafe' blocks should be minimized and heavily audited."
+pattern:
+  type: unsafe_block
+adapters:
+  - rust

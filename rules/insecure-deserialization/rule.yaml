@@ -1,0 +1,10 @@
+id: insecure-deserialization
+name: Insecure Deserialization
+severity: CRITICAL
+cwe: CWE-502
+description: "Deserializing untrusted data can lead to remote code execution."
+pattern:
+  type: method_invocation
+  name_contains: ["readObject", "deserialize"]
+adapters:
+  - java
