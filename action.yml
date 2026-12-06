@@ -1,0 +1,37 @@
+name: 'Noctra SAST Scanner'
+description: 'Multi-paradigm Static Application Security Testing powered by WebAssembly & AI'
+author: '0xjenichord-web'
+inputs:
+  target:
+    description: 'Target directory to scan'
+    required: false
+    default: './'
+  languages:
+    description: 'Comma-separated list of languages to scan (e.g., javascript,python,go)'
+    required: false
+    default: 'javascript,python,go,c,cpp,csharp,dockerfile,xml'
+  format:
+    description: 'Output format (console or sarif)'
+    required: false
+    default: 'sarif'
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        
+    - name: Install Noctra
+      shell: bash
+      run: npm install -g noctra-scanner@latest || npm install -g .
+      
+    - name: Run Noctra Scan
+      shell: bash
+      run: |
+        echo "🛡️ Running Noctra SAST on ${{ inputs.target }}..."
+        # Split languages and run scan for each
+        IFS=',' read -ra LANGS <<< "${{ inputs.languages }}"
+        for lang in "${LANGS[@]}"; do
+          noctra "${{ inputs.target }}" "$lang" --format "${{ inputs.format }}" || true
+        done

@@ -1,0 +1,22 @@
+name: Noctra CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  noctra-scan:
+    runs-on: ubuntu-latest
+    name: Noctra Omni-Scanner
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Noctra Action (Dogfooding)
+        uses: ./ # Menggunakan action.yml lokal di repo ini
+        with:
+          target: './benchmarks'
+          languages: 'javascript,python,go,c,dockerfile,xml'
+          format: 'sarif'

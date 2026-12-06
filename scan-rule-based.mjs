@@ -4,9 +4,9 @@ import { scanProject } from './core/rule-engine.mjs';
 import { generateSBOM } from './core/sca/sbom-generator.mjs';
 import { getLLMFix } from './core/llm/remediation-engine.mjs';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-// MODE 1: Direct Scan (Untuk CLI arguments & CI/CD)
-async function runDirectScan(targetPath, targetLang) {
+export async function runDirectScan(targetPath, targetLang) {
   console.log(chalk.blue(`\n🚀 Direct Scan: ${targetPath} (${targetLang})\n`));
   const findings = await scanProject(targetPath, targetLang);
   
@@ -27,9 +27,8 @@ async function runDirectScan(targetPath, targetLang) {
   }
 }
 
-// MODE 2: Interactive TUI (Untuk eksplorasi manual)
-async function runInteractiveMenu() {
-  console.log(chalk.cyan.bold('\n🛡️  NOCTRA SAST PLATFORM v4.0.0 (Omni-Scanner Edition) 🛡️\n'));
+export async function runInteractiveMenu() {
+  console.log(chalk.cyan.bold('\n🛡️  NOCTRA SAST PLATFORM v5.0.0 (Ecosystem Edition) 🛡️\n'));
 
   const action = await select({
     message: 'Pilih mode operasi:',
@@ -95,16 +94,20 @@ async function runInteractiveMenu() {
   }
 }
 
-async function main() {
+export async function main() {
   const args = process.argv.slice(2);
-  
-  // Jika ada minimal 2 argumen (path dan language), jalankan Direct Scan
   if (args.length >= 2) {
     await runDirectScan(args[0], args[1]);
   } else {
-    // Jika tidak ada argumen, jalankan Interactive Menu
     await runInteractiveMenu();
   }
 }
 
-main().catch(console.error);
+// Guard: Hanya jalankan main() jika file ini dieksekusi langsung (bukan di-impor)
+const __filename = fileURLToPath(import.meta.url);
+if (process.argv[1] === __filename) {
+  main().catch((err) => {
+    console.error('❌ Fatal Error:', err.message);
+    process.exit(1);
+  });
+}

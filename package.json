@@ -51,5 +51,6 @@
     "bin/",
     "lib/",
     "tools/"
-  ]
+  ],
+  "main": "scan-rule-based.mjs"
 }
