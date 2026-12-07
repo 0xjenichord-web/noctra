@@ -1,4 +1,4 @@
-#!/data/data/com.termux/files/usr/bin/bash
+#!/usr/bin/env bash
 
 TARGET_PATH="$1"
 LANG="$2"
@@ -25,7 +25,7 @@ while true; do
   
   if [ "$CURRENT_MOD" != "$LAST_MOD" ]; then
     echo "📝 File changed! Scanning..."
-    noctra "$TARGET_PATH" "$LANG"
+    node bin/noctra.mjs "$TARGET_PATH" "$LANG"
     echo ""
     echo "─────────────────────────────────────"
     LAST_MOD="$CURRENT_MOD"

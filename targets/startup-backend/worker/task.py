@@ -4,3 +4,5 @@ def process_user_data(user_input):
     cursor = conn.cursor()
     cursor.execute("SELECT * FROM tasks WHERE user_id = ?", (user_input,))
     return cursor.fetchall()
+# Test dari Linux - Cepat sekali!
+# Test Linux berhasil!
