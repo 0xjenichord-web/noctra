@@ -1,1 +1,5 @@
-npm run docs:generate && git add docs/
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Jalankan Gatekeeper Noctra
+node core/hooks/pre-commit.mjs
