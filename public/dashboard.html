@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Noctra Mission Control v5.5.0</title>
   <style>
-    body { font-family: 'Courier New', monospace; background: #0a0e27; color: #00ff41; padding: 20px; margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Courier New', monospace; background: #0a0e27; color: #00ff41; min-height: 100vh; padding: 20px; }
     .container { max-width: 1000px; margin: 0 auto; }
     .header { text-align: center; padding: 40px 20px; border-bottom: 2px solid #00ff41; margin-bottom: 40px; }
-    .header h1 { font-size: 2.5em; text-shadow: 0 0 20px #00ff41; margin: 0; }
+    .header h1 { font-size: 2.5em; text-shadow: 0 0 20px #00ff41; }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin-bottom: 40px; }
     .stat-card { background: rgba(0, 255, 65, 0.1); border: 2px solid #00ff41; padding: 20px; text-align: center; border-radius: 10px; }
     .stat-number { font-size: 2.5em; font-weight: bold; margin-bottom: 10px; }
@@ -20,6 +21,8 @@
     .form-group label { display: block; margin-bottom: 8px; }
     .form-group input, .form-group select { width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.5); border: 1px solid #00ff41; color: #00ff41; font-family: monospace; border-radius: 5px; }
     .btn { background: #00ff41; color: #0a0e27; border: none; padding: 15px 40px; font-size: 1.2em; font-weight: bold; cursor: pointer; border-radius: 5px; width: 100%; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .history-section h2 { margin-bottom: 20px; }
     .history-item { background: rgba(0, 255, 65, 0.05); border: 1px solid #00ff41; padding: 15px; margin-bottom: 10px; border-radius: 8px; }
   </style>
 </head>
@@ -39,7 +42,7 @@
       <h2>🚀 Initiate New Scan</h2>
       <form id="scan-form">
         <div class="form-group"><label>Target Path:</label><input type="text" id="target" value="benchmarks/web2" required></div>
-        <div class="form-group"><label>Language:</label><select id="lang"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="go">Go</option></select></div>
+        <div class="form-group"><label>Language:</label><select id="lang"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="go">Go</option><option value="c">C</option><option value="dockerfile">Dockerfile</option><option value="xml">XML</option></select></div>
         <div class="form-group"><label><input type="checkbox" id="parallel"> Enable Parallel Mode</label></div>
         <button type="submit" class="btn" id="scan-btn">START SCAN</button>
       </form>
@@ -57,17 +60,19 @@
     }
     function updateStats() {
       document.getElementById('total-scans').textContent = scanHistory.length;
-      const latest = scanHistory[0];
-      if (latest) {
-        document.getElementById('critical-count').textContent = latest.summary.critical;
-        document.getElementById('high-count').textContent = latest.summary.high;
-        document.getElementById('medium-count').textContent = latest.summary.medium;
-      }
+      const agg = scanHistory.reduce((a, s) => ({
+        critical: a.critical + s.summary.critical,
+        high: a.high + s.summary.high,
+        medium: a.medium + s.summary.medium
+      }), { critical: 0, high: 0, medium: 0 });
+      document.getElementById('critical-count').textContent = agg.critical;
+      document.getElementById('high-count').textContent = agg.high;
+      document.getElementById('medium-count').textContent = agg.medium;
     }
     function renderHistory() {
       const list = document.getElementById('history-list');
       if (scanHistory.length === 0) { list.innerHTML = '<p>No scans yet.</p>'; return; }
-      list.innerHTML = scanHistory.map(s => `<div class="history-item"><strong>${s.target} (${s.lang})</strong> ${s.parallel ? '[⚡PARALLEL]' : ''}<br>Total: ${s.summary.total} | Critical: ${s.summary.critical}</div>`).join('');
+      list.innerHTML = scanHistory.map(s => `<div class="history-item"><strong>${s.target} (${s.lang})</strong> ${s.parallel ? '[⚡PARALLEL]' : ''}<br>Total: ${s.summary.total} | Critical: ${s.summary.critical} | High: ${s.summary.high} | Medium: ${s.summary.medium}</div>`).join('');
     }
     document.getElementById('scan-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -76,7 +81,8 @@
       try {
         const res = await fetch('/api/scan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target: document.getElementById('target').value, lang: document.getElementById('lang').value, parallel: document.getElementById('parallel').checked }) });
         const data = await res.json();
-        if (data.success) { await loadHistory(); alert('Scan complete! Found ' + data.data.summary.total + ' issues.'); }
+        if (data.success) { await loadHistory(); alert('✅ Scan complete! Found ' + data.data.summary.total + ' issues.'); }
+        else { alert('Scan failed: ' + data.error); }
       } catch (err) { alert('Error: ' + err.message); }
       finally { btn.disabled = false; btn.textContent = 'START SCAN'; }
     });

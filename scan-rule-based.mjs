@@ -93,7 +93,9 @@ export async function runWatchMode(targetPath, targetLang) {
   const watchPattern = `${targetPath}/**/*`;
 
   let debounceTimer;
-  const watcher = chokidar.watch(watchPattern, { ignored: /(^|[\/\\])\../, persistent: true, ignoreInitial: true });
+  const watcher = chokidar.watch(watchPattern, { ignored: /(^|[\/\\])\../, persistent: true,
+    usePolling: true,
+    interval: 500, ignoreInitial: true });
 
   watcher.on('change', async (filePath) => {
     clearTimeout(debounceTimer);
