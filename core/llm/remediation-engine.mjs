@@ -1,58 +1,66 @@
-import { readFileSync } from 'node:fs';
+import chalk from 'chalk';
 
-export function buildRemediationPrompt(finding, sourceCode) {
-  const lines = sourceCode.split('\n');
-  const start = Math.max(0, finding.line - 4);
-  const end = Math.min(lines.length, finding.line + 3);
-  const context = lines.slice(start, end).map((l, i) => `${start + i + 1}: ${l}`).join('\n');
-
-  return `You are an expert secure code reviewer. 
-Fix the following security vulnerability:
-- Rule: ${finding.rule}
-- Severity: ${finding.severity}
-- CWE: ${finding.cwe}
-- Description: ${finding.message}
-
-Vulnerable Code Context:
-\`\`\`
-${context}
-\`\`\`
-
-Provide ONLY the corrected code block in the same language, followed by a brief 1-sentence explanation of the fix. Do not include markdown backticks in your explanation.`;
-}
+// Konfigurasi dari Environment Variables (Fleksibel)
+const OLLAMA_HOST = process.env.OLLAMA_HOST || 'http://localhost:11434';
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen2.5-coder:3b';
 
 export async function getLLMFix(finding, sourceCode) {
-  const ollamaHost = process.env.OLLAMA_HOST || 'http://localhost:11434';
-  const modelName = process.env.OLLAMA_MODEL || 'qwen2.5-coder:7b';
-  const endpoint = `${ollamaHost}/api/generate`;
-  
-  const prompt = buildRemediationPrompt(finding, sourceCode);
-  console.log(`\n🧠 Connecting to Ollama Server: ${endpoint} (Model: ${modelName})...`);
-  
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 detik timeout
+  console.log(chalk.dim(`\n🧠 Connecting to Ollama: ${OLLAMA_HOST} (Model: ${OLLAMA_MODEL})`));
 
-    const response = await fetch(endpoint, {
+  // 1. Siapkan Prompt yang Ketat
+  // Kita minta AI untuk HANYA mengembalikan kode yang diperbaiki, tanpa basa-basi
+  const prompt = `
+You are a Senior Security Engineer. 
+Fix the following vulnerability in the code.
+Vulnerability: ${finding.rule} (${finding.severity})
+Description: ${finding.message}
+CWE: ${finding.cwe}
+
+Original Code:
+\`\`\`
+${sourceCode}
+\`\`\`
+
+INSTRUCTIONS:
+1. Fix the vulnerability securely.
+2. Return ONLY the fixed code block.
+3. Do NOT include explanations, markdown formatting, or conversational text.
+4. Keep the rest of the code structure intact.
+`;
+
+  try {
+    // 2. Panggil API Ollama
+    const response = await fetch(`${OLLAMA_HOST}/api/generate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: modelName, prompt: prompt, stream: false }),
-      signal: controller.signal
+      body: JSON.stringify({
+        model: OLLAMA_MODEL,
+        prompt: prompt,
+        stream: false, // Kita minta respons utuh, bukan streaming
+        options: { temperature: 0.2 } // Suhu rendah = lebih deterministik/konsisten
+      })
     });
-    clearTimeout(timeoutId);
 
     if (!response.ok) {
-      throw new Error(`Ollama API error: ${response.status} ${response.statusText}`);
+      throw new Error(`Ollama API Error: ${response.status}`);
     }
 
     const data = await response.json();
-    return data.response.trim();
+    
+    // 3. Bersihkan Output (Hapus markdown ``` jika ada)
+    let fixedCode = data.response;
+    if (fixedCode.includes('```')) {
+      // Ekstrak kode di antara ```
+      const match = fixedCode.match(/```[a-z]*\n?([\s\S]*?)```/);
+      if (match) fixedCode = match[1].trim();
+    }
+
+    return fixedCode;
+
   } catch (error) {
-    console.error(`\n⚠️  Failed to connect to Ollama Server: ${error.message}`);
-    console.log(`💡 Tip: Pastikan Ollama berjalan di ${ollamaHost}`);
-    console.log(`💡 Install Ollama: https://ollama.com`);
-    console.log(`💡 Pull model: ollama pull ${modelName}`);
-    console.log(`💡 Env Override: OLLAMA_HOST=http://your-server:11434 OLLAMA_MODEL=llama3.2`);
-    return "[Fallback] Gunakan parameterized query, validasi input ketat, atau hapus hardcoded secrets. Tinjau dokumentasi CWE-" + finding.cwe.replace('CWE-', '') + " untuk panduan perbaikan.";
+    console.error(chalk.red(`\n⚠️  Failed to connect to Ollama: ${error.message}`));
+    console.log(chalk.yellow(`💡 Tip: Pastikan Ollama berjalan di ${OLLAMA_HOST}`));
+    console.log(chalk.yellow(`💡 Install: curl -fsSL https://ollama.com/install.sh | sh`));
+    return null; // Kembalikan null jika gagal
   }
 }
