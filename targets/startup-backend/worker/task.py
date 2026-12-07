@@ -6,3 +6,5 @@ def process_user_data(user_input):
     # ✅ FIXED: Pakai parameterized query
     cursor.execute("SELECT * FROM tasks WHERE user_id = ?", (user_input,))
     return cursor.fetchall()
+# Test dari Linux - Cepat sekali!
+# Test Linux berhasil!
